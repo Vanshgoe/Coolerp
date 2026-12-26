@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: coolerp-server
+    runtime: node
+    rootDir: server
+    buildCommand: npm install && npm run build
+    startCommand: npx prisma migrate deploy && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: coolerp-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: PORT
+        value: 3000
+
+databases:
+  - name: coolerp-db
+    databaseName: coolerp
+    user: coolerp
+    plan: free
