@@ -37,7 +37,7 @@ CoolERP is a comprehensive business management solution designed to streamline o
 - **Express** 5.2.1 - Web framework
 - **PostgreSQL** - Database
 - **Prisma** 5.19.1 - ORM
-- **Google Generative AI** 0.24.1 - AI integration
+- **Hugging Face Inference API** - AI integration
 - **PDFKit** 0.17.2 - PDF generation
 - **Node Cron** 4.2.1 - Scheduled tasks
 - **JWT** - Authentication
@@ -88,7 +88,7 @@ coolerp/
 - Node.js 18+ and npm or yarn
 - PostgreSQL database
 - Supabase account (for backend services)
-- Google API credentials (for AI features)
+- Hugging Face API token (for AI features)
 
 ### Frontend Setup
 

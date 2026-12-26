@@ -1,7 +1,7 @@
 
 import cron from 'node-cron';
 import { PrismaClient } from '@prisma/client';
-import { GeminiService } from './geminiService';
+import { HFService } from './hfService';
 
 const prisma = new PrismaClient();
 
@@ -24,7 +24,7 @@ export const startCronJobs = () => {
                 }
             });
 
-            // Generate summary with Gemini
+            // Generate summary with Hugging Face
             const prompt = `
                 Generate a daily risk summary for the ERP system manager.
                 Data:
@@ -34,7 +34,7 @@ export const startCronJobs = () => {
                 Highlight any risks and suggest actions. Keep it brief.
             `;
 
-            const summary = await GeminiService.generateText(prompt);
+            const summary = await HFService.generateText(prompt);
             console.log('Daily Summary:', summary);
 
             // In a real app, we would email this or store in a notification table

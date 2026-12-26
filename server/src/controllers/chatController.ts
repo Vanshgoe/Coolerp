@@ -1,6 +1,6 @@
 
 import { Request, Response } from 'express';
-import { GeminiService } from '../services/geminiService';
+import { HFService } from '../services/hfService';
 import { PDFService } from '../services/pdfService'; // Import PDFService
 import { PrismaClient } from '@prisma/client';
 
@@ -30,7 +30,7 @@ export const chatWithAI = async (req: Request, res: Response) => {
 
         let intent = 'GENERAL';
         try {
-            intent = await GeminiService.generateText(intentPrompt);
+            intent = await HFService.generateText(intentPrompt);
         } catch (e) {
             console.error("Intent classification failed", e);
             // Fallback to general if AI fails
@@ -50,7 +50,7 @@ export const chatWithAI = async (req: Request, res: Response) => {
          Message: "${message}"
        `;
             try {
-                const extractedData = await GeminiService.generateJSON(extractionPrompt);
+                const extractedData = await HFService.generateJSON(extractionPrompt);
                 data = extractedData;
                 responseText = `I've prepared a draft PO for ${extractedData.vendorName || 'the vendor'}. Please confirm the details.`;
             } catch (e) {
@@ -77,7 +77,7 @@ export const chatWithAI = async (req: Request, res: Response) => {
                 responseText = `You have ${productCount} products and ${vendorCount} vendors in the system.`;
             } else {
                 // General query fallback
-                responseText = await GeminiService.generateText(`
+                responseText = await HFService.generateText(`
                 User asked: "${message}". 
                 You are an ERP assistant. Answer generally about how you can help query data, 
                 or if it's a general question, answer it. 
@@ -87,7 +87,7 @@ export const chatWithAI = async (req: Request, res: Response) => {
 
         } else if (cleanedIntent === 'DRAFT_PROPOSAL') {
             const proposalPrompt = `Draft a professional proposal or email based on: "${message}"`;
-            const content = await GeminiService.generateText(proposalPrompt);
+            const content = await HFService.generateText(proposalPrompt);
 
             try {
                 const pdfPath = await PDFService.generateProposal({ content });
@@ -98,7 +98,7 @@ export const chatWithAI = async (req: Request, res: Response) => {
             }
 
         } else {
-            responseText = await GeminiService.generateText(message);
+            responseText = await HFService.generateText(message);
         }
 
         res.json({
