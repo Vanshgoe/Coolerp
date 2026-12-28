@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { UserPlus } from 'lucide-react';
+import { authError } from '../lib/errors';
 
 interface RegisterProps {
   onToggle: () => void;
@@ -41,7 +42,7 @@ export function Register({ onToggle }: RegisterProps) {
       setPassword('');
       setConfirmPassword('');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to create account');
+      setError(authError(err, 'register'));
     } finally {
       setLoading(false);
     }
@@ -59,7 +60,7 @@ export function Register({ onToggle }: RegisterProps) {
         </div>
 
         {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+          <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
             {error}
           </div>
         )}

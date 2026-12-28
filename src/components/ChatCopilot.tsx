@@ -1,7 +1,8 @@
 
-import React, { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { MessageSquare, X, Send, Bot, Loader2 } from 'lucide-react';
 import api from '../lib/api';
+import { copilotError } from '../lib/errors';
 
 interface Message {
     role: 'user' | 'assistant';
@@ -46,7 +47,7 @@ export const ChatCopilot = () => {
             }]);
         } catch (error) {
             console.error('Chat failed:', error);
-            setMessages(prev => [...prev, { role: 'assistant', content: 'Sorry, I encountered an error processing your request.' }]);
+            setMessages(prev => [...prev, { role: 'assistant', content: copilotError(error) }]);
         } finally {
             setIsLoading(false);
         }
@@ -65,7 +66,7 @@ export const ChatCopilot = () => {
                             <Bot className="h-5 w-5" />
                             <span className="font-semibold">CoolERP Copilot</span>
                         </div>
-                        <button onClick={() => setIsOpen(false)} className="hover:bg-indigo-700 p-1 rounded">
+                        <button aria-label="Close Copilot" onClick={() => setIsOpen(false)} className="hover:bg-indigo-700 p-1 rounded">
                             <X className="h-5 w-5" />
                         </button>
                     </div>
@@ -116,6 +117,7 @@ export const ChatCopilot = () => {
                                 className="flex-1 border-0 focus:ring-0 text-sm bg-gray-100 rounded-full px-4 py-2.5 outline-none"
                             />
                             <button
+                                aria-label="Send message"
                                 onClick={handleSend}
                                 disabled={isLoading || !input.trim()}
                                 className="bg-indigo-600 hover:bg-indigo-700 text-white p-2.5 rounded-full disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
@@ -129,6 +131,7 @@ export const ChatCopilot = () => {
 
             {/* Toggle Button */}
             <button
+                aria-label={isOpen ? 'Close Copilot' : 'Open Copilot'}
                 onClick={() => setIsOpen(!isOpen)}
                 className="bg-indigo-600 hover:bg-indigo-700 text-white p-4 rounded-full shadow-lg transition-transform hover:scale-110 pointer-events-auto"
             >

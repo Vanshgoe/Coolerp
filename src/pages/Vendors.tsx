@@ -20,10 +20,10 @@ interface Vendor {
   mobile_no: string;
 }
 
-export function Vendors() {
+export function Vendors({ initialCreate = false }: { initialCreate?: boolean }) {
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(initialCreate);
   const [searchTerm, setSearchTerm] = useState('');
   const [editingVendor, setEditingVendor] = useState<Vendor | null>(null);
 

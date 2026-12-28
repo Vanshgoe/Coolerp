@@ -13,10 +13,10 @@ interface Client {
   notes: string;
 }
 
-export function Clients() {
+export function Clients({ initialCreate = false }: { initialCreate?: boolean }) {
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(initialCreate);
   const [searchTerm, setSearchTerm] = useState('');
   const [editingClient, setEditingClient] = useState<Client | null>(null);
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { LogIn } from 'lucide-react';
+import { authError } from '../lib/errors';
 
 interface LoginProps {
   onToggle: () => void;
@@ -21,7 +22,7 @@ export function Login({ onToggle }: LoginProps) {
     try {
       await login(email, password);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to sign in');
+      setError(authError(err, 'login'));
     } finally {
       setLoading(false);
     }
@@ -39,7 +40,7 @@ export function Login({ onToggle }: LoginProps) {
         </div>
 
         {error && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+          <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
             {error}
           </div>
         )}

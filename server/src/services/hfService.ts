@@ -6,6 +6,10 @@ const HF_API_URL = 'https://router.huggingface.co/v1/chat/completions';
 const DEFAULT_MODEL = 'meta-llama/Llama-3.1-8B-Instruct';
 
 export class HFService {
+    static isConfigured(): boolean {
+        return Boolean(this.getToken());
+    }
+
     private static getToken(): string | undefined {
         return process.env.HF_TOKEN || process.env.HF_API_KEY;
     }
