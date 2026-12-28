@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Search, Edit2, Trash2, X, Check, DollarSign, Calendar } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, X, Check, Calendar } from 'lucide-react';
 import api from '../lib/api';
 
 interface Payment {

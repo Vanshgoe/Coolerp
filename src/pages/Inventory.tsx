@@ -21,11 +21,11 @@ interface Vendor {
   name: string;
 }
 
-export function Inventory() {
+export function Inventory({ initialCreate = false }: { initialCreate?: boolean }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
+  const [showModal, setShowModal] = useState(initialCreate);
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState('');
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);

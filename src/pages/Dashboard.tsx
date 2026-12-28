@@ -20,7 +20,7 @@ interface DashboardStats {
   }>;
 }
 
-export function Dashboard() {
+export function Dashboard({ onQuickAction }: { onQuickAction?: (page: string) => void }) {
   const [stats, setStats] = useState<DashboardStats>({
     totalProducts: 0,
     lowStockProducts: 0,
@@ -32,17 +32,21 @@ export function Dashboard() {
     recentSalesOrders: [],
   });
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   useEffect(() => {
     fetchDashboardData();
   }, []);
 
   const fetchDashboardData = async () => {
+    setLoading(true);
+    setError(false);
     try {
       const { data } = await api.get('/dashboard/stats');
       setStats(data);
     } catch (error) {
       console.error('Error fetching dashboard data:', error);
+      setError(true);
     } finally {
       setLoading(false);
     }
@@ -101,6 +105,16 @@ export function Dashboard() {
     );
   }
 
+  if (error) {
+    return (
+      <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-6 text-red-800">
+        <p className="font-semibold">Dashboard data could not be loaded.</p>
+        <p className="mt-1 text-sm">Totals are unavailable. Please try again.</p>
+        <button onClick={fetchDashboardData} className="mt-4 rounded-lg bg-red-700 px-4 py-2 text-white">Retry</button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -140,13 +154,13 @@ export function Dashboard() {
         <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100">
           <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
           <div className="space-y-3">
-            <button className="w-full text-left px-4 py-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors font-medium">
+            <button onClick={() => onQuickAction?.('inventory')} className="w-full text-left px-4 py-3 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors font-medium">
               Add New Component
             </button>
-            <button className="w-full text-left px-4 py-3 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors font-medium">
+            <button onClick={() => onQuickAction?.('clients')} className="w-full text-left px-4 py-3 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors font-medium">
               Add New Customer
             </button>
-            <button className="w-full text-left px-4 py-3 bg-amber-50 text-amber-700 rounded-lg hover:bg-amber-100 transition-colors font-medium">
+            <button onClick={() => onQuickAction?.('vendors')} className="w-full text-left px-4 py-3 bg-amber-50 text-amber-700 rounded-lg hover:bg-amber-100 transition-colors font-medium">
               Add New Vendor
             </button>
           </div>

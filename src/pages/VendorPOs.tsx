@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Plus, Search, Edit2, Trash2, X, Check, Eye, Trash, Printer } from 'lucide-react';
+import { Plus, Search, Edit2, Trash2, X, Check, Trash, Printer } from 'lucide-react';
 import api from '../lib/api';
 
 interface POItem {

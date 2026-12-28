@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuth } from './contexts/AuthContext';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
@@ -12,12 +12,25 @@ import { VendorPOPrint } from './pages/VendorPOPrint';
 import { Payments } from './pages/Payments';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { AppRoute, readRoute, routePath } from './lib/navigation';
 
 function App() {
   const { user } = useAuth();
   const [showRegister, setShowRegister] = useState(false);
-  const [currentPage, setCurrentPage] = useState('dashboard');
-  const [selectedPOId, setSelectedPOId] = useState<string | null>(null);
+  const [route, setRoute] = useState<AppRoute>(readRoute);
+  const currentPage = route.page;
+
+  useEffect(() => {
+    const onPopState = () => setRoute(readRoute());
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = (page: string, poId: string | null = null, create = false) => {
+    const path = routePath(page, poId);
+    if (window.location.pathname !== path) window.history.pushState(null, '', path);
+    setRoute({ page, poId, create });
+  };
 
   if (!user) {
     return (
@@ -34,28 +47,28 @@ function App() {
   const renderPage = () => {
     switch (currentPage) {
       case 'dashboard':
-        return <Dashboard />;
+        return <Dashboard onQuickAction={(page) => navigate(page, null, true)} />;
       case 'inventory':
-        return <Inventory />;
+        return <Inventory initialCreate={route.create} />;
       case 'clients':
-        return <Clients />;
+        return <Clients initialCreate={route.create} />;
       case 'vendors':
-        return <Vendors />;
+        return <Vendors initialCreate={route.create} />;
       case 'customer-pos':
         return <CustomerPOs />;
       case 'vendor-pos':
-        return <VendorPOs onPrint={(id) => { setSelectedPOId(id); setCurrentPage('vendor-pos-print'); }} />;
+        return <VendorPOs onPrint={(id) => navigate('vendor-pos-print', id)} />;
       case 'vendor-pos-print':
-        return <VendorPOPrint id={selectedPOId} onBack={() => setCurrentPage('vendor-pos')} />;
+        return <VendorPOPrint id={route.poId} onBack={() => navigate('vendor-pos')} />;
       case 'payments':
         return <Payments />;
       default:
-        return <Dashboard />;
+        return <Dashboard onQuickAction={(page) => navigate(page, null, true)} />;
     }
   };
 
   return (
-    <Layout currentPage={currentPage} onNavigate={setCurrentPage}>
+    <Layout currentPage={currentPage} onNavigate={(page) => navigate(page)}>
       {renderPage()}
     </Layout>
   );
