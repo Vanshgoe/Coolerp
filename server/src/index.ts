@@ -14,6 +14,7 @@ import chatRoutes from './routes/chat';
 
 import uploadRoutes from './routes/upload';
 import path from 'path';
+import { existsSync } from 'fs';
 import { startCronJobs } from './services/cronService'; // Add Import
 
 dotenv.config();
@@ -55,6 +56,20 @@ app.get('/db-check', async (req, res) => {
         res.status(500).json({ status: 'error', message: 'Database connection failed' });
     }
 });
+
+// In a combined deployment, serve the Vite build from the API origin.
+const frontendDirectory = path.resolve(__dirname, '../../dist');
+if (existsSync(path.join(frontendDirectory, 'index.html'))) {
+    app.use(express.static(frontendDirectory));
+    app.use((req, res, next) => {
+        if (req.method === 'GET' && !req.path.startsWith('/api/') &&
+            !req.path.startsWith('/uploads/') && req.accepts('html')) {
+            res.sendFile(path.join(frontendDirectory, 'index.html'));
+            return;
+        }
+        next();
+    });
+}
 
 app.listen(port, () => {
     console.log(`Server is running on port ${port}`);
