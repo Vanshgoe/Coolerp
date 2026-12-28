@@ -17,7 +17,6 @@ interface ImportPOModalProps {
 
 export function ImportPOModal({ onClose, onImport }: ImportPOModalProps) {
     const [step, setStep] = useState<1 | 2>(1);
-    const [file, setFile] = useState<File | null>(null);
     const [data, setData] = useState<any[][]>([]);
     const [headers, setHeaders] = useState<string[]>([]);
     const fileInputRef = useRef<HTMLInputElement>(null);
@@ -32,7 +31,6 @@ export function ImportPOModal({ onClose, onImport }: ImportPOModalProps) {
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const selectedFile = e.target.files?.[0];
         if (selectedFile) {
-            setFile(selectedFile);
             parseFile(selectedFile);
         }
     };

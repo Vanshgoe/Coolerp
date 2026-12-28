@@ -8,10 +8,15 @@ const prisma = new PrismaClient();
 
 export const chatWithAI = async (req: Request, res: Response) => {
     try {
+        const userId = (req as Request & { user?: { id?: string } }).user?.id;
+        if (!userId) {
+            res.status(401).json({ error: 'Sign in to use Copilot.' });
+            return;
+        }
         const { message } = req.body;
 
-        if (!message) {
-            res.status(400).json({ error: 'Message is required' });
+        if (typeof message !== 'string' || !message.trim() || message.length > 4000) {
+            res.status(400).json({ error: 'Enter a message of up to 4000 characters.' });
             return;
         }
 
@@ -28,12 +33,28 @@ export const chatWithAI = async (req: Request, res: Response) => {
       Respond with ONLY the category name.
     `;
 
+        const normalized = message.trim().toLowerCase();
+        if (/^(what can you help with|help|what can you do)[?.!]*$/.test(normalized)) {
+            res.json({ response: 'I can count your products and vendors, find your cheapest product, and help draft purchase orders or emails.', intent: 'GENERAL', data: null });
+            return;
+        }
+
         let intent = 'GENERAL';
-        try {
-            intent = await HFService.generateText(intentPrompt);
-        } catch (e) {
-            console.error("Intent classification failed", e);
-            // Fallback to general if AI fails
+        if (!HFService.isConfigured()) {
+            if (normalized.includes('cheapest') || normalized.includes('how many') || normalized.includes('count')) {
+                intent = 'QUERY_DATA';
+            } else {
+                res.status(503).json({ error: 'AI drafting is unavailable until the administrator configures Hugging Face.' });
+                return;
+            }
+        } else {
+            try {
+                intent = await HFService.generateText(intentPrompt);
+            } catch (e) {
+                console.error('Intent classification failed', e);
+                res.status(503).json({ error: 'Copilot is temporarily unavailable. Please try again.' });
+                return;
+            }
         }
 
         const cleanedIntent = intent.trim().toUpperCase().replace(/[^A-Z_]/g, '');
@@ -60,20 +81,21 @@ export const chatWithAI = async (req: Request, res: Response) => {
         } else if (cleanedIntent === 'QUERY_DATA') {
             if (message.toLowerCase().includes('cheapest')) {
                 const products = await prisma.product.findMany({
+                    where: { userId },
                     orderBy: { price: 'asc' },
                     take: 1,
                     include: { vendor: true }
                 });
                 if (products.length > 0) {
                     const p = products[0];
-                    const vendorName = p.vendor ? p.vendor.name : 'Unknown Vendor';
+                    const vendorName = p.vendor?.userId === userId ? p.vendor.name : 'Unknown Vendor';
                     responseText = `The cheapest product is ${p.name} at $${p.price} from ${vendorName}.`;
                 } else {
                     responseText = "No products found in the database.";
                 }
             } else if (message.toLowerCase().includes('count') || message.toLowerCase().includes('how many')) {
-                const productCount = await prisma.product.count();
-                const vendorCount = await prisma.vendor.count();
+                const productCount = await prisma.product.count({ where: { userId } });
+                const vendorCount = await prisma.vendor.count({ where: { userId } });
                 responseText = `You have ${productCount} products and ${vendorCount} vendors in the system.`;
             } else {
                 // General query fallback
@@ -109,6 +131,6 @@ export const chatWithAI = async (req: Request, res: Response) => {
 
     } catch (error) {
         console.error('Chat Error:', error);
-        res.status(500).json({ error: 'Failed to process chat message', details: error instanceof Error ? error.message : String(error) });
+        res.status(500).json({ error: 'Copilot is temporarily unavailable. Please try again.' });
     }
 };
